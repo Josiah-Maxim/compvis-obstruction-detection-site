@@ -1,0 +1,47 @@
+.enter-analytics-consent {
+  position: fixed;
+  z-index: 50;
+  inset-inline: 1rem;
+  bottom: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  pointer-events: none;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.enter-analytics-consent button, .enter-consent-panel { pointer-events: auto; }
+.enter-analytics-consent button {
+  border: 1px solid hsl(var(--border, 214 32% 81%));
+  border-radius: var(--radius, 0.5rem);
+  padding: 0.625rem 1rem;
+  min-height: 44px;
+  color: hsl(var(--foreground, 222 84% 5%));
+  background: hsl(var(--background, 0 0% 100%));
+  font: inherit;
+  cursor: pointer;
+}
+.enter-analytics-consent button:focus-visible { outline: 2px solid hsl(var(--ring, 222 47% 40%)); outline-offset: 3px; }
+.enter-consent-panel {
+  box-sizing: border-box;
+  width: min(100%, 36rem);
+  max-height: 70dvh;
+  overflow: auto;
+  border: 1px solid hsl(var(--border, 214 32% 81%));
+  border-radius: var(--radius, 0.5rem);
+  padding: 1rem;
+  color: hsl(var(--foreground, 222 84% 5%));
+  background: hsl(var(--background, 0 0% 100%));
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+.enter-consent-panel h2 { margin: 0 0 0.5rem; font-size: 1rem; font-weight: 600; }
+.enter-consent-panel p { margin: 0 0 1rem; }
+.enter-consent-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.enter-consent-actions .enter-consent-accept { color: hsl(var(--primary-foreground, 0 0% 100%)); background: hsl(var(--primary, 222 47% 11%)); }
+.enter-consent-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (max-width: 30rem) {
+  .enter-analytics-consent { inset-inline: 0.5rem; bottom: 0.5rem; }
+  .enter-consent-actions { flex-direction: column; }
+  .enter-consent-actions button { width: 100%; }
+}

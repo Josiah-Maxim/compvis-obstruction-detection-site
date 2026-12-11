@@ -47,7 +47,7 @@ export function ConnectionDialog({ open, onOpenChange, endpoint, onSave }: Conne
           </p>
           <DialogTitle className="mt-1 font-display text-2xl font-bold leading-tight">Connect the YOLO endpoint</DialogTitle>
           <DialogDescription className="mt-1 text-sm leading-relaxed text-slate-600">
-            Paste the public URL that runs your detection model. The sample audit stays available whether or not an endpoint is connected.
+            Paste the public URL that runs your detection model. The same endpoint can analyze photo batches or process one video.
           </DialogDescription>
         </div>
 
@@ -74,10 +74,11 @@ export function ConnectionDialog({ open, onOpenChange, endpoint, onSave }: Conne
             className="w-full border border-slate-200 bg-[#f9f8f6] px-3 py-2 font-mono text-xs text-slate-900 placeholder:text-slate-600/60 focus:outline-none focus:ring-2 focus:ring-hazard focus:ring-offset-2 focus:ring-offset-paper-raised"
           />
           <p className="text-xs leading-relaxed text-slate-600">
-            The endpoint must accept <span className="font-mono text-[11px]">multipart/form-data</span> with one or more{" "}
-            <span className="font-mono text-[11px]">image</span> fields and return JSON. The published site can only reach a public HTTPS
-            host that allows this origin (CORS); a server on <span className="font-mono text-[11px]">127.0.0.1</span> is not reachable from
-            here.
+            The endpoint accepts <span className="font-mono text-[11px]">multipart/form-data</span> with up to 10{" "}
+            <span className="font-mono text-[11px]">image</span> fields for photo batches, or one{" "}
+            <span className="font-mono text-[11px]">video</span> field for asynchronous video analysis. The published site can only reach a
+            public HTTPS host that allows this origin (CORS); a server on <span className="font-mono text-[11px]">127.0.0.1</span> is not
+            reachable from here.
           </p>
           <div className="flex flex-wrap gap-2 pt-1">
             <button
@@ -102,11 +103,11 @@ export function ConnectionDialog({ open, onOpenChange, endpoint, onSave }: Conne
 
         <details className="border-t border-slate-200 px-5 py-4">
           <summary className="cursor-pointer font-mono text-[11px] font-medium tracking-wide text-slate-600">
-            Response contract
+            Photo response contract
           </summary>
           <p className="mt-2 text-xs leading-relaxed text-slate-600">
-            Boxes are normalized to the photo (0–1, origin top-left). Detections without a box still appear in the ledger, but cannot be
-            outlined on the image. The existing class names, percentages and upload limits are unchanged.
+            Photo boxes are normalized to the image (0–1, origin top-left). Video submissions return a job ID; the app polls its status and
+            then loads the annotated MP4. Both modes use the same detection model.
           </p>
           <pre className="mt-3 overflow-x-auto border border-slate-200 bg-[#f9f8f6] p-3 font-mono text-[10px] leading-relaxed text-slate-900">
             {SAMPLE_RESPONSE}

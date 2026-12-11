@@ -79,7 +79,7 @@ type ServerPhoto = {
   detections?: ServerObject[];
 };
 
-function normalizeEndpoint(endpoint: string) {
+export function normalizeEndpoint(endpoint: string) {
   const trimmed = endpoint.trim();
   if (!trimmed) throw new AuditError("No model endpoint is connected yet.", "config");
   let url: URL;

@@ -9,6 +9,7 @@ import { ConnectionDialog } from "@/components/audit/connection-dialog";
 import { FieldFooter } from "@/components/audit/field-footer";
 import { PrintSheet } from "@/components/audit/print-sheet";
 import { UploadScreen } from "@/components/audit/upload-screen";
+import { VideoScreen } from "@/components/audit/video-screen";
 import { useModelEndpoint } from "@/hooks/use-model-endpoint";
 import { analyzeFiles, AuditError } from "@/lib/audit/analysis";
 import { buildExportZip, downloadBlob, zipFilename } from "@/lib/audit/export";
@@ -39,6 +40,7 @@ export function AuditApp() {
   const [error, setError] = useState<string | null>(null);
   const [connectionOpen, setConnectionOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
+  const [uploadMode, setUploadMode] = useState<"photos" | "video">("photos");
 
   const abortRef = useRef<AbortController | null>(null);
   const timerRef = useRef<number | null>(null);
@@ -219,14 +221,42 @@ export function AuditApp() {
               onOpenConnection={() => setConnectionOpen(true)}
             />
           ) : (
-            <UploadScreen
-              endpoint={endpoint}
-              error={error}
-              busy={analyzing}
-              onAnalyze={runAnalysis}
-              onSample={loadSample}
-              onOpenConnection={() => setConnectionOpen(true)}
-            />
+            <>
+              <div className="mx-auto flex max-w-[1400px] gap-2 px-3 pt-5 md:px-6" role="group" aria-label="Choose analysis type">
+                <button
+                  type="button"
+                  aria-pressed={uploadMode === "photos"}
+                  onClick={() => setUploadMode("photos")}
+                  className={`border px-4 py-2 font-mono text-[11px] uppercase tracking-wide transition-colors ${
+                    uploadMode === "photos" ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  Photo batch
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={uploadMode === "video"}
+                  onClick={() => setUploadMode("video")}
+                  className={`border px-4 py-2 font-mono text-[11px] uppercase tracking-wide transition-colors ${
+                    uploadMode === "video" ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  Video analysis
+                </button>
+              </div>
+              {uploadMode === "video" ? (
+                <VideoScreen endpoint={endpoint} onOpenConnection={() => setConnectionOpen(true)} />
+              ) : (
+                <UploadScreen
+                  endpoint={endpoint}
+                  error={error}
+                  busy={analyzing}
+                  onAnalyze={runAnalysis}
+                  onSample={loadSample}
+                  onOpenConnection={() => setConnectionOpen(true)}
+                />
+              )}
+            </>
           )}
         </main>
 

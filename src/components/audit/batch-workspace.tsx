@@ -66,6 +66,10 @@ export function BatchWorkspace({ batch, threshold, onThresholdChange, onNewUploa
         </div>
       </div>
 
+      <p className="mb-3 border-l-4 border-amber-400 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-950">
+        Detections are model suggestions, not confirmed accessibility findings. Verify each candidate using the image and surrounding context.
+      </p>
+
       {batch.source === "sample" ? (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2 border border-slate-200 bg-amber-500/15 px-3 py-2">
           <p className="font-mono text-[11px] font-medium leading-relaxed tracking-[0.1em] text-slate-900">

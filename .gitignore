@@ -1,8 +1,15 @@
 ﻿node_modules/
 .next/
+dist/
 out/
+.open-next/
+.test-runtime/
+.venv/
 __pycache__/
 *.pyc
+*.tsbuildinfo
+enter.artifact.json
+reports/seo/
 .env
 .env.local
 .DS_Store

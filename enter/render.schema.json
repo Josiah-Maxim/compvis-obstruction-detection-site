@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://enter.pro/schemas/render-policy-v1.json",
+  "title": "Enter requested rendering strategy (not authorization)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "deployment", "visibility", "seo", "reason", "routes"],
+  "properties": {
+    "schema_version": { "const": 1 },
+    "deployment": { "enum": ["static", "server"] },
+    "visibility": { "enum": ["public", "private", "mixed"] },
+    "seo": { "type": "boolean" },
+    "reason": { "$ref": "#/$defs/reason" },
+    "routes": { "type": "array", "minItems": 1, "maxItems": 1024, "items": { "$ref": "#/$defs/route" } }
+  },
+  "allOf": [
+    { "if": { "properties": { "deployment": { "const": "server" } } }, "then": { "properties": { "routes": { "contains": { "properties": { "rendering": { "const": "ssr" } } } } } } },
+    { "if": { "properties": { "deployment": { "const": "static" } } }, "then": { "properties": { "routes": { "items": { "properties": { "rendering": { "enum": ["ssg", "csr"] } } } } } } },
+    { "if": { "properties": { "seo": { "const": false } } }, "then": { "properties": { "routes": { "items": { "properties": { "seo": { "const": false } } } } } } },
+    { "if": { "properties": { "visibility": { "const": "public" } } }, "then": { "properties": { "routes": { "items": { "properties": { "access": { "const": "public" } } } } } } },
+    { "if": { "properties": { "visibility": { "const": "private" } } }, "then": { "properties": { "seo": { "const": false }, "routes": { "items": { "properties": { "access": { "const": "authenticated" } } } } } } }
+  ],
+  "$defs": {
+    "reason": { "type": "string", "minLength": 1, "maxLength": 4096, "pattern": "[^\\s]", "description": "CLI additionally enforces at most 4096 UTF-8 bytes and no NUL." },
+    "route": {
+      "type": "object", "additionalProperties": false,
+      "required": ["path", "rendering", "seo", "access", "freshness", "reason"],
+      "allOf": [
+        { "if": { "properties": { "access": { "const": "authenticated" } } }, "then": { "properties": { "seo": { "const": false }, "rendering": { "enum": ["ssr", "csr"] } } } },
+        { "if": { "properties": { "rendering": { "const": "ssg" } } }, "then": { "properties": { "freshness": { "properties": { "mode": { "const": "build" } } } } } },
+        { "if": { "properties": { "rendering": { "const": "ssr" } } }, "then": { "properties": { "freshness": { "properties": { "mode": { "const": "request" } } } } } },
+        { "if": { "properties": { "rendering": { "const": "csr" } } }, "then": { "properties": { "freshness": { "properties": { "mode": { "const": "client" } } } } } }
+      ],
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "maxLength": 2048, "pattern": "^/", "description": "Rooted path or Next pattern, at most 2048 UTF-8 bytes. CLI enforces the platform character grammar and rejects traversal, URLs, query/fragment, malformed parameters and equivalent duplicate paths." },
+        "rendering": { "enum": ["ssg", "ssr", "csr"] },
+        "seo": { "type": "boolean" },
+        "access": { "enum": ["public", "authenticated"] },
+        "freshness": {
+          "type": "object", "additionalProperties": false, "required": ["mode"], "not": { "required": ["max_age_seconds"] },
+          "properties": {
+            "mode": { "enum": ["build", "request", "client", "revalidate"], "description": "revalidate is recognized but rejected by the pilot CLI. ssg/build, ssr/request, csr/client must agree." },
+            "max_age_seconds": { "type": "integer", "minimum": 0, "maximum": 31536000, "description": "Reserved for revalidate. Must be absent in this pilot." }
+          }
+        },
+        "reason": { "$ref": "#/$defs/reason" }
+      }
+    }
+  },
+  "description": "The CLI is authoritative for cross-field constraints: project/route SEO, visibility/access, authenticated SSG, static SSR, freshness, UTF-8 byte bounds and build-fact consistency. An absent file keeps legacy static behavior; an empty file is invalid. Do not add $schema to enter.render.json (unknown fields are rejected)."
+}

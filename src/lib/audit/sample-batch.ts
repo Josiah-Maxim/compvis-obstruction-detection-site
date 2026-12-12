@@ -35,13 +35,13 @@ export const SAMPLE_BATCH: AuditBatch = {
   photos: [
     {
       id: "sample-01",
-      name: "audit_1120_curb.jpg",
+      name: "field-audit-01.jpg",
       src: "/samples/field-audit-01.jpg",
       detections: PHOTO_ONE.map((detection, index) => ({ ...detection, id: `sample-01-${index}` })),
     },
     {
       id: "sample-02",
-      name: "audit_1121_vendor_row.jpg",
+      name: "field-audit-02.jpg",
       src: "/samples/field-audit-02.jpg",
       detections: PHOTO_TWO.map((detection, index) => ({ ...detection, id: `sample-02-${index}` })),
     },

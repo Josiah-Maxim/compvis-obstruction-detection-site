@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Film, RefreshCw, Upload } from "lucide-react";
-import { useModelEndpoint } from "@/hooks/use-model-endpoint";
 import { AuditError } from "@/lib/audit/analysis";
 import { analyzeVideo, type VideoAnalysis } from "@/lib/audit/video-analysis";
 import { formatBytes } from "@/lib/audit/format";
@@ -24,46 +23,51 @@ type VideoScreenProps = {
 export function VideoScreen({ endpoint, onOpenConnection }: VideoScreenProps) {
   const [file, setFile] = useState<File | null>(null);
   const [analysis, setAnalysis] = useState<VideoAnalysis | null>(null);
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState<number | null>(0);
   const [jobStatus, setJobStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [dragging, setDragging] = useState(false);
   const controllerRef = useRef<AbortController | null>(null);
+  const resultVideoRef = useRef<HTMLVideoElement | null>(null);
+  const previewUrlRef = useRef("");
 
-  useEffect(() => {
-    if (!file) {
-      setPreviewUrl("");
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+  const replaceFile = (selected: File | null) => {
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    const nextUrl = selected ? URL.createObjectURL(selected) : "";
+    previewUrlRef.current = nextUrl;
+    setPreviewUrl(nextUrl);
+    setFile(selected);
+  };
 
-  useEffect(() => () => controllerRef.current?.abort(), []);
+  useEffect(() => () => {
+    controllerRef.current?.abort();
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+  }, []);
 
   const selectFile = (selected: File | undefined) => {
+    if (busy) return;
     setAnalysis(null);
     setError(null);
     setProgress(0);
     setJobStatus("");
     if (!selected) {
-      setFile(null);
+      replaceFile(null);
       return;
     }
     const extension = `.${selected.name.split(".").pop()?.toLowerCase() ?? ""}`;
     if (!VIDEO_EXTENSIONS.includes(extension)) {
-      setFile(null);
+      replaceFile(null);
       setError("Unsupported video type. Use MP4, MOV, AVI, WEBM, or MKV.");
       return;
     }
     if (selected.size > MAX_VIDEO_BYTES) {
-      setFile(null);
+      replaceFile(null);
       setError("Video is larger than 100 MB.");
       return;
     }
-    setFile(selected);
+    replaceFile(selected);
   };
 
   const startAnalysis = async () => {
@@ -111,7 +115,21 @@ export function VideoScreen({ endpoint, onOpenConnection }: VideoScreenProps) {
 
       <section className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]" aria-label="Video analysis">
         <div className="space-y-4 border border-slate-200 bg-white p-4 shadow-sm">
-          <label className="block cursor-pointer border-2 border-dashed border-slate-200 bg-[#f9f8f6] px-4 py-8 text-center transition-colors hover:border-slate-400">
+          <label
+            className={`block cursor-pointer border-2 border-dashed bg-[#f9f8f6] px-4 py-8 text-center transition-colors ${
+              dragging ? "border-amber-500 bg-amber-50" : "border-slate-200 hover:border-slate-400"
+            }`}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              selectFile(event.dataTransfer.files[0]);
+            }}
+          >
             <input
               type="file"
               accept="video/mp4,video/quicktime,video/x-msvideo,video/webm,.mkv"
@@ -123,7 +141,7 @@ export function VideoScreen({ endpoint, onOpenConnection }: VideoScreenProps) {
               }}
             />
             <Upload className="mx-auto h-6 w-6" aria-hidden="true" />
-            <strong className="mt-2 block font-display text-lg font-semibold">Choose a video</strong>
+            <strong className="mt-2 block font-display text-lg font-semibold">Choose or drop a video</strong>
             <span className="mt-1 block font-mono text-[11px] text-slate-600">MP4, MOV, AVI, WEBM, or MKV · max 100 MB</span>
           </label>
 
@@ -146,14 +164,37 @@ export function VideoScreen({ endpoint, onOpenConnection }: VideoScreenProps) {
           ) : null}
 
           {busy ? (
-            <div className="space-y-2" role="status" aria-live="polite">
+            <div className="space-y-2" role="status" aria-live="polite" aria-label="Video processing progress">
               <div className="flex justify-between font-mono text-[11px] text-slate-600">
-                <span>{jobStatus === "uploading" ? "Uploading video" : jobStatus === "queued" ? "Waiting in queue" : "Analyzing frames"}</span>
-                <span>{progress}%</span>
+                <span>
+                  {jobStatus === "uploading"
+                    ? "Uploading video"
+                    : jobStatus === "queued"
+                      ? "Waiting in queue"
+                      : "Analyzing frames"}
+                </span>
+                <span>{progress === null ? "Progress unavailable" : `${progress}%`}</span>
               </div>
-              <div className="h-2 overflow-hidden bg-slate-200">
-                <div className="h-full bg-amber-400 transition-[width]" style={{ width: `${progress}%` }} />
+              <div
+                className="h-2 overflow-hidden bg-slate-200"
+                role="progressbar"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={progress ?? undefined}
+                aria-valuetext={progress === null ? "Processing; duration metadata is unavailable" : `${progress}%`}
+              >
+                <div
+                  className={`h-full bg-amber-400 transition-[width] ${progress === null ? "audit-sweep w-1/3" : ""}`}
+                  style={progress === null ? undefined : { width: `${progress}%` }}
+                />
               </div>
+              <button
+                type="button"
+                onClick={() => controllerRef.current?.abort()}
+                className="font-mono text-[10px] uppercase tracking-wide text-slate-600 underline underline-offset-2 hover:text-slate-900"
+              >
+                Cancel processing
+              </button>
             </div>
           ) : null}
 
@@ -175,7 +216,7 @@ export function VideoScreen({ endpoint, onOpenConnection }: VideoScreenProps) {
               type="button"
               onClick={() => {
                 setAnalysis(null);
-                setFile(null);
+                replaceFile(null);
                 setProgress(0);
                 setJobStatus("");
               }}
@@ -200,23 +241,68 @@ export function VideoScreen({ endpoint, onOpenConnection }: VideoScreenProps) {
           <section className="min-w-0 border border-slate-200 bg-white shadow-sm" aria-label="Video analysis results">
             <div className="border-b border-slate-200 px-4 py-3">
               <p className="font-mono text-[10px] uppercase tracking-wider text-slate-600">Annotated result</p>
-              <h2 className="mt-1 font-display text-xl font-semibold">{analysis.count} detected object types</h2>
+              <h2 className="mt-1 font-display text-xl font-semibold">
+                {analysis.detectionInstances} sampled-frame detection instances · {analysis.uniqueObjectsCount} estimated track IDs
+              </h2>
               <p className="mt-1 text-xs text-slate-600">
                 {formatTime(analysis.duration)} · {analysis.framesAnalyzed} frames analyzed
-                {analysis.summary ? ` · ${analysis.summary}` : ""}
+                {analysis.sourceFps ? ` · source ${analysis.sourceFps} FPS` : ""}
+                {analysis.detectionFps ? ` · ${analysis.detectionFps} detection FPS` : ""}
+                {analysis.outputResolution[0] ? ` · ${analysis.outputResolution[0]}×${analysis.outputResolution[1]}` : ""}
               </p>
+              <p className="mt-2 text-[11px] leading-relaxed text-amber-900">
+                Track IDs are estimates and may split or merge physical objects. These are model detections, not confirmed obstructions; review the video and context before acting.
+              </p>
+              <p className="mt-1 text-[10px] text-slate-500">The annotated MP4 preserves source timing; audio is not included.</p>
             </div>
-            <video src={analysis.videoUrl} controls playsInline className="max-h-[520px] w-full bg-black" aria-label="Annotated video with detections" />
+            <video
+              ref={resultVideoRef}
+              src={analysis.videoUrl}
+              controls
+              playsInline
+              className="max-h-[520px] w-full bg-black"
+              aria-label="Annotated video with detection evidence"
+            />
             <div className="max-h-72 divide-y divide-slate-200 overflow-y-auto">
-              {analysis.objects.length ? analysis.objects.map((object) => (
-                <article key={object.name} className="px-4 py-3">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-display font-semibold">{object.name}</h3>
-                    <span className="font-mono text-xs">{object.percent}% confidence</span>
-                  </div>
-                  <p className="mt-1 text-xs text-slate-600">{object.about}</p>
-                  <p className="mt-2 font-mono text-[10px] uppercase tracking-wide text-slate-600">
-                    Best at {formatTime(object.bestTime)} · Seen {formatTime(object.firstSeen)}–{formatTime(object.lastSeen)} · max {object.maxAtOnce} at once
+              {analysis.classes.length ? analysis.classes.map((group) => (
+                <section key={group.name} className="border-b border-slate-200 last:border-b-0">
+                  <header className="sticky top-0 flex items-center justify-between gap-2 bg-[#f9f8f6] px-4 py-2">
+                    <h3 className="font-display font-semibold">{group.name}</h3>
+                    <span className="font-mono text-[10px] text-slate-600">
+                      {group.detectionInstances} sampled instances · {group.uniqueObjects} estimated tracks · peak {group.maxAtOnce} in a sampled frame
+                    </span>
+                  </header>
+                  {group.objects.map((object) => (
+                    <article key={object.id} className="border-t border-slate-100 px-4 py-3">
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <h4 className="font-display font-medium">{object.name} · {object.id}</h4>
+                        <span className="font-mono text-xs">{object.percent}% max confidence</span>
+                      </div>
+                      <p className="mt-1 text-xs text-slate-600">{object.about}</p>
+                      <p className="mt-2 font-mono text-[10px] uppercase tracking-wide text-slate-600">
+                        Seen {formatTime(object.firstSeen)}–{formatTime(object.lastSeen)} · {object.framesSeen} sampled frames
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const video = resultVideoRef.current;
+                          if (!video) return;
+                          video.currentTime = object.bestTime;
+                          void video.play().catch(() => undefined);
+                        }}
+                        className="mt-2 border border-slate-300 px-2 py-1 font-mono text-[10px] uppercase tracking-wide hover:bg-slate-100"
+                        aria-label={`Play annotated evidence at ${formatTime(object.bestTime)} for ${object.name}`}
+                      >
+                        View evidence · {formatTime(object.bestTime)}
+                      </button>
+                    </article>
+                  ))}
+                </section>
+              )) : analysis.objects.length ? analysis.objects.map((object) => (
+                <article key={object.id} className="px-4 py-3">
+                  <h3 className="font-display font-semibold">{object.name} · {object.percent}%</h3>
+                  <p className="font-mono text-[10px] text-slate-600">
+                    Seen {formatTime(object.firstSeen)}–{formatTime(object.lastSeen)}
                   </p>
                 </article>
               )) : (

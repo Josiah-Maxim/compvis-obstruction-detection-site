@@ -19,7 +19,7 @@ type UploadScreenProps = {
 
 const METHOD = [
   { title: "Upload a batch", body: "Select up to 10 street photos (JPG, PNG, or WEBP). Images are validated locally before being dispatched to the Flask inference endpoint." },
-  { title: "Read the ledger", body: "Each detected object is mapped with normalized coordinates, spatial position, and confidence score. Use the threshold slider and category tabs to isolate priority obstructions." },
+  { title: "Read the ledger", body: "Each model detection is mapped with normalized coordinates, spatial position, and confidence score. Use the threshold slider and category tabs to review potential obstruction candidates." },
   { title: "File the report", body: "Export a ZIP archive containing bounding-box renders and a structured CSV log, or generate a formatted inspection sheet for documentation." },
 ];
 
@@ -94,7 +94,7 @@ export function UploadScreen({ endpoint, error, busy, onAnalyze, onSample, onOpe
             </h1>
 
             <p className="mt-5 max-w-[58ch] text-[15px] leading-relaxed text-slate-600 md:text-base">
-              Upload a batch of street photos. ROADS outlines vehicles, people, signs and public infrastructure, rates every detection, and
+              Upload a batch of street photos. ROADS outlines vehicles, people, signs and public infrastructure, scores model detections, and
               files the batch as an audit ledger you can filter, print and export.
             </p>
 

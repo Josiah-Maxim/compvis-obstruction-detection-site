@@ -53,6 +53,7 @@ function buildReadme(batch: AuditBatch, threshold: number) {
     `Confidence floor: ${threshold}%`,
     `Photos: ${batch.photos.length}`,
     `Detections above floor: ${total}`,
+    "Detections are model-generated candidates, not confirmed accessibility findings.",
     "",
     "Each annotated JPEG corresponds to one photo in the batch, in order.",
     `The detection table is in ${batch.reportNo}-detections.csv.`,

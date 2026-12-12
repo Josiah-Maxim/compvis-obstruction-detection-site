@@ -1,15 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import { AnalysisOverlay } from "@/components/audit/analysis-overlay";
-import { BatchWorkspace } from "@/components/audit/batch-workspace";
 import { CommandHeader } from "@/components/audit/command-header";
 import { ConnectionDialog } from "@/components/audit/connection-dialog";
 import { FieldFooter } from "@/components/audit/field-footer";
 import { PrintSheet } from "@/components/audit/print-sheet";
 import { UploadScreen } from "@/components/audit/upload-screen";
-import { VideoScreen } from "@/components/audit/video-screen";
 import { useModelEndpoint } from "@/hooks/use-model-endpoint";
 import { analyzeFiles, AuditError } from "@/lib/audit/analysis";
 import { buildExportZip, downloadBlob, zipFilename } from "@/lib/audit/export";
@@ -21,6 +20,28 @@ import {
 } from "@/lib/audit/filter";
 import { SAMPLE_BATCH } from "@/lib/audit/sample-batch";
 import type { AuditBatch, AuditPhoto } from "@/lib/audit/types";
+
+const BatchWorkspace = dynamic(
+  () => import("@/components/audit/batch-workspace").then((module) => module.BatchWorkspace),
+  {
+    loading: () => (
+      <div className="mx-auto max-w-[1600px] px-3 py-8 md:px-6" role="status">
+        Loading audit results...
+      </div>
+    ),
+  },
+);
+
+const VideoScreen = dynamic(
+  () => import("@/components/audit/video-screen").then((module) => module.VideoScreen),
+  {
+    loading: () => (
+      <div className="mx-auto max-w-[1400px] px-3 py-8 md:px-6" role="status">
+        Loading video analysis...
+      </div>
+    ),
+  },
+);
 
 function endpointHost(endpoint: string) {
   try {
@@ -210,7 +231,7 @@ export function AuditApp() {
           onNewUpload={resetToUpload}
         />
 
-        <main id="main" className="flex-1">
+        <div className="flex-1">
           {batch ? (
             <BatchWorkspace
               key={`${batch.source}-${batch.reportNo}-${batch.stampedAt}`}
@@ -258,7 +279,7 @@ export function AuditApp() {
               )}
             </>
           )}
-        </main>
+        </div>
 
         <FieldFooter endpointConnected={Boolean(endpoint)} onOpenConnection={() => setConnectionOpen(true)} />
       </div>

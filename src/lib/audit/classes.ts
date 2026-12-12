@@ -48,6 +48,13 @@ const CLASS_TABLE: Record<string, ClassDefinition> = {
     category: "road",
   },
   "sidewalk vendor": { label: "Sidewalk Vendor", about: "A vendor or stall selling goods on the sidewalk.", category: "sidewalk" },
+  "damaged electric wires poles": {
+    label: "Damaged Electric Wires/Poles",
+    about: "Damaged electrical lines or a leaning utility pole.",
+    category: "utilities",
+  },
+  pothole: { label: "Pothole", about: "A depression or damaged section in the roadway.", category: "road" },
+  tricycle: { label: "Tricycle", about: "A three-wheeled vehicle that may occupy pedestrian space.", category: "vehicles" },
 };
 
 const TITLE_CASE = (value: string) =>

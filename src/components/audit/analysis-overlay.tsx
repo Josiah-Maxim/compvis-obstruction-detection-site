@@ -21,7 +21,7 @@ export function AnalysisOverlay({ count, host, elapsed, onCancel }: AnalysisOver
         <p className="mt-2 font-mono text-[11px] font-medium tracking-[0.24em] text-paper/60">ROADS · field scan</p>
         <h2 className="mt-2 font-display text-4xl font-bold leading-none text-hazard md:text-5xl">Running analysis</h2>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-paper/75">
-          Sending {count} photo{count === 1 ? "" : "s"} to the connected model. Large batches can take a minute.
+          Running model inference for {count} photo{count === 1 ? "" : "s"}. The endpoint is processing your batch.
         </p>
 
         <div className="mt-6 overflow-hidden border border-hazard/70 bg-[#f9f8f6]/10">

@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "fallbackLng": "en",
+  "defaultLocaleAtRoot": true,
+  "languages": [
+    {
+      "code": "en",
+      "label": "English",
+      "detect": ["en"],
+      "dir": "ltr"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "provider": "google_analytics_4",
+  "measurement_id": null,
+  "site_hostname": null,
+  "consent": {
+    "required": true,
+    "purpose": "analytics",
+    "source": "site_consent_owner"
+  },
+  "loader": {
+    "reuse_existing": true,
+    "allow_duplicate_initialization": false
+  },
+  "config": {
+    "send_page_view": false
+  },
+  "installed": false
+}

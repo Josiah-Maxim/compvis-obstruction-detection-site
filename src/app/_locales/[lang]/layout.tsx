@@ -23,7 +23,7 @@ export const dynamicParams = false;
 // authoritative, and buildPageMetadata replaces `robots` for every page
 // registered in src/seo/routes.ts so its canonical and hreflang always ship.
 export const metadata: Metadata = {
-  icons: { icon: "/favicon.ico" },
+  icons: { icon: [{ url: "/favicon.ico", type: "image/x-icon" }] },
   robots: defaultPageRobots(resolveContext()),
 };
 
@@ -42,9 +42,9 @@ export default async function LangLayout({ children, params }: LangLayoutProps) 
         <GoogleAnalyticsHead />
       </head>
       <body className="flex min-h-screen flex-col">
-        <SiteLayout lang={lang}>{children}</SiteLayout>
+        <SiteLayout>{children}</SiteLayout>
         <EnterAnalytics />
-        <GoogleAnalytics lang={lang} />
+        <GoogleAnalytics />
       </body>
     </html>
   );

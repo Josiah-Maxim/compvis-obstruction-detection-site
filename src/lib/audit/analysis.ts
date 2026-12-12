@@ -205,11 +205,15 @@ export async function analyzeFiles(files: File[], endpoint: string, signal?: Abo
   };
 
   const photos = normalizePhotos(data.photos ?? data.results);
+  const skipped = normalizeSkipped(data.skipped);
   if (typeof data.error === "string" && data.error.trim() && photos.length === 0) {
     throw new AuditError(data.error, "shape");
   }
   if (photos.length === 0) {
-    throw new AuditError("The endpoint returned no photos. Confirm it received at least one `image` field.", "shape");
+    const reason = skipped.length
+      ? skipped.map((item) => `${item.name}: ${item.reason}`).join(" ")
+      : "The endpoint returned no photos. Confirm it received at least one `image` field.";
+    throw new AuditError(reason, "shape");
   }
 
   return {
@@ -217,7 +221,7 @@ export async function analyzeFiles(files: File[], endpoint: string, signal?: Abo
     stampedAt: typeof data.stamped_at === "string" && data.stamped_at.trim() ? data.stamped_at : makeStamp(),
     source: "live",
     photos,
-    skipped: normalizeSkipped(data.skipped),
+    skipped,
   };
 }
 

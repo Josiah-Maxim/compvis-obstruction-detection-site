@@ -19,9 +19,9 @@ type CommandHeaderProps = {
   onNewUpload: () => void;
 };
 
-function Stat({ label, value, suffix, alert }: { label: string; value: string; suffix?: string; alert?: boolean }) {
+function Stat({ label, value, suffix, alert, title }: { label: string; value: string; suffix?: string; alert?: boolean; title?: string }) {
   return (
-    <div className="min-w-[86px] border-r border-slate-200 px-3 py-1.5 last:border-r-0">
+    <div className="min-w-[86px] border-r border-slate-200 px-3 py-1.5 last:border-r-0" title={title}>
       <div className="font-mono text-[8px] uppercase leading-tight tracking-wide text-slate-600">{label}</div>
       <div className={cn("font-mono text-lg leading-tight tabular", alert && Number(value) > 0 ? "text-signal" : "text-slate-900")}>
         {value}
@@ -57,7 +57,12 @@ export function CommandHeader({
         value={detections}
         suffix={batch && passing !== total ? `/${String(total).padStart(2, "0")}` : undefined}
       />
-      <Stat label="High-priority obstructions" value={obstructions} alert />
+      <Stat
+        label="High-priority candidates"
+        value={obstructions}
+        alert
+        title="Model candidates selected by confidence and category; detections are not human-confirmed obstructions."
+      />
     </>
   );
 

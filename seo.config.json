@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "site": {
+    "name": "Kopal Kopal",
+    "default_title": "ROADS: Roadside Obstruction Analysis and Detection System",
+    "title_template": "%s — ROADS",
+    "description": "Civic obstruction field audit workspace",
+    "default_social_image": "/og-kopal-kopal.jpg",
+    "default_social_image_size": {
+      "width": 1200,
+      "height": 630
+    }
+  },
+  "indexing": "index",
+  "ai": {
+    "search": true,
+    "ai_input": true,
+    "ai_train": false,
+    "llms_txt": false
+  },
+  "route_overrides": {}
+}
